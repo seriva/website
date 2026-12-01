@@ -5,8 +5,8 @@ import "js:./browser.d.ts"
 import "strings"
 
 // Pinned + SRI: keep version and hash in sync with @emailjs/browser in package.json
-const emailJSSrc = "https://cdn.jsdelivr.net/npm/@emailjs/browser@5.0.2/dist/email.min.js"
-const emailJSIntegrity = "sha384-V6KRexbfAf9Omg2u7kh3sclVxYiK5mAuz/6E4WmpSQ3KO+ZjgX7SCoqhMOrLKfeG"
+const emailJSSrc = "https://cdn.jsdelivr.net/npm/@emailjs/browser@5.0.3/dist/email.min.js"
+const emailJSIntegrity = "sha384-fVBN3OfGKDU4lDZsc0RssV/ZK08AXvHqin023KUTrDojbrGtReubBIdEZJdqx8D+"
 
 func loadEmailJS() any {
 	return loadScript(emailJSSrc, emailJSIntegrity)
