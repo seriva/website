@@ -1,5 +1,6 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 import "strconv"
 import "strings"
@@ -25,7 +26,7 @@ func scrollToHash(hash string, smooth bool) {
 			targetEl.scrollIntoView(map[string]any{"behavior": behavior})
 			if id == "main-content" {
 				targetEl.setAttribute("tabindex", "-1")
-				targetEl.focus(map[string]any{"preventScroll": true})
+				targetEl.(dom.HTMLElement).focus(map[string]any{"preventScroll": true})
 			}
 		}
 	}
@@ -36,9 +37,9 @@ func scrollToHash(hash string, smooth bool) {
 }
 
 func navigate(url string) {
-	curr := string(window.location.pathname)
-	if window.location.hash != nil && window.location.hash != "" {
-		curr += string(window.location.hash)
+	curr := window.location.pathname
+	if window.location.hash != "" {
+		curr += window.location.hash
 	}
 	if url != curr {
 		window.history.pushState(map[string]any{}, "", url)
@@ -84,16 +85,17 @@ func parseRoute(path string) RouteMatch {
 }
 
 func initInitialRoute() {
-	path := strVal(window.location.pathname)
+	path := window.location.pathname
 	currentPath = path
-	route = parseRoute(path)
-	switch route.Kind {
+	r := parseRoute(path)
+	route.Set(r)
+	switch r.Kind {
 	case RoutePost:
-		view, _ = resolvePost(route.Param, posts, contentCache)
+		view, _ = resolvePost(r.Param, posts, contentCache)
 	case RouteProject:
-		view, _ = resolveProject(route.Param, projects, contentCache)
+		view, _ = resolveProject(r.Param, projects, contentCache)
 	case RoutePage:
-		view, _ = resolvePage(route.Param, navPages, contentCache)
+		view, _ = resolvePage(r.Param, navPages, contentCache)
 	default:
 		view = newViewState()
 	}
@@ -121,12 +123,9 @@ async func handleRoute() {
 	// so unknown deep links arrive here with their real pathname intact.
 	path := window.location.pathname
 
-	if !isInitialRoute {
-		mainEl := document.querySelector("#main-content")
-		if mainEl != nil {
-			mainEl.classList.add("page-transition-out")
-			await time.Sleep(200 * time.Millisecond)
-		}
+	if !isInitialRoute && refElem("mainContent") != nil {
+		pageTransitionOut.Set(true)
+		await time.Sleep(200 * time.Millisecond)
 	}
 	isInitialRoute = false
 
@@ -136,7 +135,8 @@ async func handleRoute() {
 	}
 
 	currentPath = path
-	route = parseRoute(path)
+	r := parseRoute(path)
+	route.Set(r)
 	view = newViewState()
 
 	// Reset scroll while the old content is faded out, so the new route paints at the top.
@@ -144,17 +144,17 @@ async func handleRoute() {
 	document.documentElement.scrollTop = 0
 	document.body.scrollTop = 0
 
-	switch route.Kind {
+	switch r.Kind {
 	case RoutePost:
-		await showPost(route.Param)
+		await showPost(r.Param)
 	case RouteProject:
-		await showProject(route.Param)
+		await showProject(r.Param)
 	case RoutePage:
-		await showPage(route.Param)
+		await showPage(r.Param)
 	case RouteNotFound:
 		showNotFound()
 	default:
-		showBlog(route.Page)
+		showBlog(r.Page)
 	}
 
 	// The loader may have awaited a fetch while a newer navigation took over.
@@ -162,16 +162,15 @@ async func handleRoute() {
 		return
 	}
 
-	mainEl := document.querySelector("#main-content")
-	if mainEl != nil {
+	if mainEl := refElem("mainContent"); mainEl != nil {
 		mainEl.setAttribute("tabindex", "-1")
-		mainEl.focus(map[string]any{"preventScroll": true})
+		mainEl.(dom.HTMLElement).focus(map[string]any{"preventScroll": true})
 		setTimeout(func() {
 			mainEl.removeAttribute("tabindex")
 		}, 100)
 	}
 
-	hash := string(window.location.hash)
+	hash := window.location.hash
 	if hash != "" {
 		scrollToHash(hash, false)
 	}

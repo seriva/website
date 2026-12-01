@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
+
+const localEmailJS = readFileSync(
+    new URL("../../node_modules/@emailjs/browser/dist/email.min.js", import.meta.url),
+    "utf8",
+);
 
 test.describe("Contact Form", () => {
     test.beforeEach(async ({ page }) => {
@@ -47,6 +53,16 @@ test.describe("Contact Form", () => {
     });
 
     test("successful submission shows success status", async ({ page }) => {
+        // Serve EmailJS SDK locally to avoid external CDN flakes while still verifying SRI
+        await page.route("**/cdn.jsdelivr.net/npm/@emailjs/**", (route) =>
+            route.fulfill({
+                status: 200,
+                contentType: "application/javascript",
+                headers: { "Access-Control-Allow-Origin": "*" },
+                body: localEmailJS,
+            }),
+        );
+
         // Patch fetch before page scripts load so emailjs uses the stub
         await page.addInitScript(() => {
             const _fetch = window.fetch;

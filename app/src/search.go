@@ -1,38 +1,37 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 import "strings"
 
-var fuseInstance any
-var searchDebounceTimer any
+var fuseInstance FuseInstance
+var searchDebounceTimer int
 
 func initSearch() {
-	var searchItems []any
+	var searchItems []FuseItem
 
 	// Index projects
 	for _, p := range projects {
-		item := map[string]any{
+		searchItems = append(searchItems, map[string]any{
 			"id":          p.ID,
 			"title":       p.Title,
 			"description": p.Description,
 			"tags":        p.Tags,
-			"type":        "project",
+			"kind":        "project",
 			"url":         p.Href,
-		}
-		searchItems = append(searchItems, item)
+		})
 	}
 
 	// Index blog posts
 	for _, p := range posts {
-		item := map[string]any{
+		searchItems = append(searchItems, map[string]any{
 			"id":          p.Slug,
 			"title":       p.Title,
 			"description": p.Excerpt,
 			"tags":        p.Tags,
-			"type":        "blog",
+			"kind":        "blog",
 			"url":         p.Href,
-		}
-		searchItems = append(searchItems, item)
+		})
 	}
 
 	options := map[string]any{
@@ -46,7 +45,7 @@ func initSearch() {
 	}
 
 	// Go has no `new`; Fuse is a class exposed on window by vendor.js
-	fuseInstance = Reflect.construct(window.Fuse, []any{searchItems, options})
+	fuseInstance = Reflect.construct(any(window).(WindowGlobals).Fuse, []any{searchItems, options}).(FuseInstance)
 }
 
 func searchMinChars() int {
@@ -73,25 +72,23 @@ func performSearch(q string) []SearchResultItem {
 		rawItem := results[i].item
 		tags := []string{}
 		if rawItem.tags != nil {
-			for _, t := range rawItem.tags {
-				tags = append(tags, string(t))
-			}
+			tags = append(tags, rawItem.tags...)
 		}
 
 		out = append(out, SearchResultItem{
-			ID:          string(rawItem.id),
-			Title:       string(rawItem.title),
-			Description: string(rawItem.description),
+			ID:          rawItem.id,
+			Title:       rawItem.title,
+			Description: rawItem.description,
 			Tags:        tags,
-			ItemType:    string(rawItem.type),
-			Url:         string(rawItem.url),
+			ItemType:    rawItem.kind,
+			Url:         rawItem.url,
 		})
 	}
 
 	return out
 }
 
-var searchSelectedIndex = -1
+var searchSelectedIndex = gom.NewSignal(-1)
 
 func scrollSelectedSearchResultIntoView() {
 	el := document.querySelector(".search-result-item.selected")
@@ -104,11 +101,11 @@ func searchSelectNext() {
 	if len(searchResults) == 0 {
 		return
 	}
-	searchSelectedIndex++
-	if searchSelectedIndex >= len(searchResults) {
-		searchSelectedIndex = 0
+	next := searchSelectedIndex.Get() + 1
+	if next >= len(searchResults) {
+		next = 0
 	}
-	renderSearchResults()
+	searchSelectedIndex.Set(next)
 	scrollSelectedSearchResultIntoView()
 }
 
@@ -116,48 +113,44 @@ func searchSelectPrev() {
 	if len(searchResults) == 0 {
 		return
 	}
-	searchSelectedIndex--
-	if searchSelectedIndex < 0 {
-		searchSelectedIndex = len(searchResults) - 1
+	prev := searchSelectedIndex.Get() - 1
+	if prev < 0 {
+		prev = len(searchResults) - 1
 	}
-	renderSearchResults()
+	searchSelectedIndex.Set(prev)
 	scrollSelectedSearchResultIntoView()
 }
 
 func searchHasSelection() bool {
-	return searchSelectedIndex >= 0 && searchSelectedIndex < len(searchResults)
+	idx := searchSelectedIndex.Get()
+	return idx >= 0 && idx < len(searchResults)
 }
 
 func searchOpenSelected() {
 	if searchHasSelection() {
-		url := searchResults[searchSelectedIndex].Url
+		url := searchResults[searchSelectedIndex.Get()].Url
 		closeSearch()
 		navigate(url)
 	}
 }
 
 func renderSearchResults() {
-	el := document.querySelector("#search-page-results")
-	if el != nil {
-		gom.Mount("#search-page-results", SearchResultsList(searchResults, searchQuery, searchSelectedIndex))
+	if refElem("searchResults") != nil {
+		gom.Mount("#search-page-results", SearchResultsList(searchResults, searchQuery.Get(), searchSelectedIndex))
 	}
 }
 
 // setSearchInput writes the input's value; it is user-owned DOM state, not derived.
 func setSearchInput(v string) {
-	inp := appRefs["searchInput"]
-	if inp == nil && document != nil {
-		inp = document.querySelector("#search-page-input")
-	}
-	if inp != nil {
-		inp.value = v
+	if inp := refElem("searchInput"); inp != nil {
+		inp.(dom.HTMLInputElement).value = v
 	}
 }
 
 // setSearchQuery updates query + results together and re-renders the list.
 func setSearchQuery(q string) {
-	searchQuery = q
-	searchSelectedIndex = -1
+	searchQuery.Set(q)
+	searchSelectedIndex.Set(-1)
 	searchResults = performSearch(q)
 	setSearchInput(q)
 	renderSearchResults()
@@ -171,36 +164,29 @@ func openSearch() {
 // don't vanish while the overlay is still fading out.
 func openSearchWithTag(tag string) {
 	closeMenus()
-	searchOpen = true
+	searchOpen.Set(true)
 	setSearchQuery(tag)
-	syncOverlays()
-	focusLater("#search-page-input")
+	focusLater("searchInput")
 }
 
 func clearSearch() {
 	setSearchQuery("")
-	syncOverlays()
-	focusLater("#search-page-input")
+	focusLater("searchInput")
 }
 
 // closeSearch hides the overlay; the exit fade is CSS-only (#search-page transition).
 func closeSearch() {
-	if !searchOpen {
-		return
-	}
-	searchOpen = false
-	syncOverlays()
+	searchOpen.Set(false)
 }
 
 func handleSearchInput(value string) {
-	searchQuery = value
-	searchSelectedIndex = -1
-	syncOverlays()
-	if searchDebounceTimer != nil {
+	searchQuery.Set(value)
+	searchSelectedIndex.Set(-1)
+	if searchDebounceTimer != 0 {
 		clearTimeout(searchDebounceTimer)
 	}
 	searchDebounceTimer = setTimeout(func() {
-		searchResults = performSearch(searchQuery)
+		searchResults = performSearch(searchQuery.Get())
 		renderSearchResults()
 	}, 150)
 }

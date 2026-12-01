@@ -1,27 +1,28 @@
 package main
 
+import "js:./browser.d.ts"
 import "testing"
 
 // fakeFuse returns an object with the only Fuse method performSearch uses.
-func fakeFuse(items []any) any {
-	return map[string]any{
-		"search": func(q string) []any {
-			out := []any{}
+func fakeFuse(items []FuseItem) FuseInstance {
+	return any(map[string]any{
+		"search": func(q string) []FuseResult {
+			out := []FuseResult{}
 			for _, it := range items {
 				out = append(out, map[string]any{"item": it})
 			}
 			return out
 		},
-	}
+	}).(FuseInstance)
 }
 
-func searchItem(id string, tags []any) any {
+func searchItem(id string, tags []string) FuseItem {
 	return map[string]any{
 		"id":          id,
 		"title":       "Title " + id,
 		"description": "Desc " + id,
 		"tags":        tags,
-		"type":        "blog",
+		"kind":        "blog",
 		"url":         "/blog/" + id,
 	}
 }
@@ -42,7 +43,7 @@ func TestPerformSearch(t *testing.T) {
 	})
 
 	t.Run("empty and whitespace queries return empty", func(t *testing.T) {
-		fuseInstance = fakeFuse([]any{searchItem("a", []any{})})
+		fuseInstance = fakeFuse([]FuseItem{searchItem("a", []string{})})
 		if got := performSearch(""); len(got) != 0 {
 			t.Errorf("empty query returned %d", len(got))
 		}
@@ -52,7 +53,7 @@ func TestPerformSearch(t *testing.T) {
 	})
 
 	t.Run("below configured min chars returns empty", func(t *testing.T) {
-		fuseInstance = fakeFuse([]any{searchItem("a", []any{})})
+		fuseInstance = fakeFuse([]FuseItem{searchItem("a", []string{})})
 		site.Search.MinChars = 3
 		if got := performSearch("go"); len(got) != 0 {
 			t.Errorf("short query returned %d", len(got))
@@ -64,7 +65,7 @@ func TestPerformSearch(t *testing.T) {
 	})
 
 	t.Run("maps item fields and tags", func(t *testing.T) {
-		fuseInstance = fakeFuse([]any{searchItem("gofront", []any{"go", "js"})})
+		fuseInstance = fakeFuse([]FuseItem{searchItem("gofront", []string{"go", "js"})})
 		got := performSearch("gofront")
 		if len(got) != 1 {
 			t.Fatalf("expected 1 result, got %d", len(got))
@@ -79,9 +80,9 @@ func TestPerformSearch(t *testing.T) {
 	})
 
 	t.Run("caps results at eight", func(t *testing.T) {
-		items := []any{}
+		items := []FuseItem{}
 		for i := 0; i < 12; i++ {
-			items = append(items, searchItem("item-"+string(rune('a'+i)), []any{}))
+			items = append(items, searchItem("item-"+string(rune('a'+i)), []string{}))
 		}
 		fuseInstance = fakeFuse(items)
 		if got := performSearch("item"); len(got) != 8 {
@@ -91,10 +92,10 @@ func TestPerformSearch(t *testing.T) {
 }
 
 func TestSearchKeyboardNavigation(t *testing.T) {
-	prevResults, prevIdx := searchResults, searchSelectedIndex
+	prevResults, prevIdx := searchResults, searchSelectedIndex.Get()
 	defer func() {
 		searchResults = prevResults
-		searchSelectedIndex = prevIdx
+		searchSelectedIndex.Set(prevIdx)
 	}()
 
 	searchResults = []SearchResultItem{
@@ -102,34 +103,34 @@ func TestSearchKeyboardNavigation(t *testing.T) {
 		{ID: "2", Title: "Second", Url: "/blog/2"},
 		{ID: "3", Title: "Third", Url: "/blog/3"},
 	}
-	searchSelectedIndex = -1
+	searchSelectedIndex.Set(-1)
 
 	if searchHasSelection() {
 		t.Errorf("expected false for index -1")
 	}
 
 	searchSelectNext()
-	if searchSelectedIndex != 0 || !searchHasSelection() {
-		t.Errorf("expected index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 || !searchHasSelection() {
+		t.Errorf("expected index 0, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectNext()
-	if searchSelectedIndex != 1 {
-		t.Errorf("expected index 1, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 1 {
+		t.Errorf("expected index 1, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectPrev()
-	if searchSelectedIndex != 0 {
-		t.Errorf("expected index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 {
+		t.Errorf("expected index 0, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectPrev() // wraps to last
-	if searchSelectedIndex != 2 {
-		t.Errorf("expected wrap to last index 2, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 2 {
+		t.Errorf("expected wrap to last index 2, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectNext() // wraps to first
-	if searchSelectedIndex != 0 {
-		t.Errorf("expected wrap to first index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 {
+		t.Errorf("expected wrap to first index 0, got %d", searchSelectedIndex.Get())
 	}
 }

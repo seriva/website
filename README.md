@@ -7,7 +7,7 @@ Personal portfolio website built with [GoFront](https://github.com/seriva/gofron
 ## Tech Stack
 
 - **Core**: GoFront (`.templ` components, Go-inspired frontend architecture)
-- **Build**: `gofront prep` & `npm run prod` • Biome (lint/format) • Playwright (10 E2E suites)
+- **Build**: `gofront prep` & `npm run build` • Biome (lint/format) • Playwright (10 E2E suites)
 - **Content**: YAML config (compiled to JSON) + Markdown • Marked.js • Prism.js v1.30 • Mermaid (lazy-loaded from jsDelivr for ```` ```mermaid ```` fences)
 - **Features**: Fuse.js (search) • EmailJS (contact form) • giscus (comments)
 - **Assets**: Raleway fonts • Inline SVG icons (local, no CDNs)
@@ -53,7 +53,7 @@ flowchart TD
 
 ### Key Modules
 
-- **Source (`app/src/`)**: `main.go` (init, global event delegation) • `ui.go` (region renders, overlay state reconciliation) • `store.go` (state & data store, JSON hydration, `contentCache`) • `view.go` (`ViewState` + pure route resolvers) • `router.go` (`parseRoute`, SPA routing, `loadRoute` fetch/cache/render path) • `theme.go` (theme persistence & CSS variables) • `markdown.go` (markdown & code highlighting) • `search.go` (Fuse.js search) • `email.go` (EmailJS integration) • `icons.go` (SVG icon registry) • `comments.go` (giscus comments)
+- **Source (`app/src/`)**: `main.go` (init, global event delegation) • `ui.go` (region renders, template refs, overlay reset) • `store.go` (state & data store, JSON hydration, `contentCache`) • `view.go` (`ViewState` + pure route resolvers) • `router.go` (`parseRoute`, SPA routing, `loadRoute` fetch/cache/render path) • `theme.go` (theme persistence & CSS variables) • `markdown.go` (markdown & code highlighting) • `search.go` (Fuse.js search) • `email.go` (EmailJS integration) • `icons.go` (SVG icon registry) • `comments.go` (giscus comments)
 - **Components (`app/src/*.templ`)**: `app.templ` • `navbar.templ` • `blog.templ` • `projects.templ` • `page.templ` • `footer.templ` • `search.templ` • `contact.templ` • `icons.templ`
 - **Styles (`app/css/app.css`)**: single plain stylesheet linked from `index.html`, formatted and linted by Biome; loads in parallel with the JS bundles
 
@@ -76,7 +76,7 @@ Open `http://localhost:8181` in your browser.
 To create an optimized production build:
 
 ```bash
-npm run prod
+npm run build
 ```
 
 This will:
@@ -109,10 +109,10 @@ All code changes must pass linting before deployment.
 The test suite covers unit tests and full end-to-end integration tests:
 
 ```bash
-npm run test:gofront # Run Go unit tests (gofront test, jsdom-backed for DOM code)
+npm test             # Run Go unit tests (gofront test, jsdom-backed for DOM code)
 npm run test:e2e     # Run E2E tests (Playwright, requires dev server)
 npm run test:build   # Run the production build and verify public/ output (node:test; rebuilds public/)
-npm run test:all     # Run all tests (GoFront + Playwright + build; runs last, rebuilds public/)
+npm run test:all     # Run check + all tests (GoFront + Playwright + build; rebuilds public/)
 ```
 
 Tests cover:

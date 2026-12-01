@@ -1,5 +1,6 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 import "strings"
 
@@ -29,15 +30,13 @@ func kebab(s string) string {
 
 // giscusAttrs maps the raw comments config to data-* attributes; the two page
 // toggles are ours, everything else is passed through to giscus.
-func giscusAttrs(raw any, theme string) map[string]string {
+func giscusAttrs(raw map[string]any, theme string) map[string]string {
 	attrs := map[string]string{"data-theme": theme}
-	if raw != nil {
-		for k, v := range raw.(map[string]any) {
-			if k == "blogEnabled" || k == "projectsEnabled" {
-				continue
-			}
-			attrs["data-"+kebab(k)] = strVal(v)
+	for k, v := range raw {
+		if k == "blogEnabled" || k == "projectsEnabled" {
+			continue
 		}
+		attrs["data-"+kebab(k)] = strVal(v)
 	}
 	return attrs
 }
@@ -51,7 +50,7 @@ func loadGiscus() {
 	// Clear any existing giscus content
 	container.innerHTML = ""
 
-	script := document.createElement("script")
+	script := document.createElement("script").(dom.HTMLScriptElement)
 	script.src = "https://giscus.app/client.js"
 	for name, value := range giscusAttrs(site.Comments.Attrs, giscusTheme()) {
 		script.setAttribute(name, value)
@@ -62,10 +61,11 @@ func loadGiscus() {
 }
 
 func updateGiscusTheme() {
-	iframe := document.querySelector("iframe.giscus-frame")
-	if iframe == nil {
+	iframeEl := document.querySelector("iframe.giscus-frame")
+	if iframeEl == nil {
 		return
 	}
+	iframe := iframeEl.(dom.HTMLIFrameElement)
 
 	iframe.contentWindow.postMessage(map[string]any{
 		"giscus": map[string]any{

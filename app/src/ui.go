@@ -1,80 +1,47 @@
 package main
 
-import "js:./browser.d.ts"
-import "strconv"
+import "gofront/dom"
 
 var appRefs = map[string]any{}
 
+func refElem(name string) dom.Element {
+	if el := appRefs[name]; el != nil {
+		return el.(dom.Element)
+	}
+	return nil
+}
+
 // ── Region renders ────────────────────────────────────────────
-// The app shell is mounted once in main(); these re-render only the
-// region that depends on the state that changed.
+// The app shell (including navbar, route announcer and modal shells) is mounted
+// once in main(); overlay open/close, active nav, contact form and route
+// announcements update in place via gom signals, while #content-slot remounts
+// only when the active route changes.
 
 func renderMain() {
-	gom.Mount("#content-slot", MainContent())
-}
-
-func renderNavbar() {
-	gom.Mount("#navbar-slot", Navbar(route, navPages, projects, projectsDropdownOpen, mobileMenuOpen, site))
-}
-
-func renderContactForm() {
-	gom.Mount("#contact-form", ContactFormFields(contactForm))
+	pageTransitionOut.Set(false)
+	gom.Mount("#content-slot", MainContent(), appRefs)
 }
 
 func renderRoute() {
-	renderNavbar()
 	renderMain()
 }
 
-// ── Overlay reconciliation ────────────────────────────────────
-
-func setClass(selector string, cls string, on bool) {
-	el := document.querySelector(selector)
-	if el != nil {
-		el.classList.toggle(cls, on)
-	}
-}
-
-func setAttr(selector string, name string, value string) {
-	el := document.querySelector(selector)
-	if el != nil {
-		el.setAttribute(name, value)
-	}
-}
-
-// focusLater focuses the element once the overlay's open transition has started.
-func focusLater(selector string) {
+// focusLater focuses a ref'd element once its overlay's open transition starts.
+func focusLater(refName string) {
 	setTimeout(func() {
-		el := document.querySelector(selector)
-		if el != nil {
-			el.focus()
+		if el := refElem(refName); el != nil {
+			el.(dom.HTMLElement).focus()
 		}
 	}, 50)
 }
 
-// syncOverlays applies overlay state to the existing elements instead of
-// remounting them, so the CSS max-height/keyframe transitions still play.
-func syncOverlays() {
-	setClass(".navbar-toggle", "active", mobileMenuOpen)
-	setAttr(".navbar-toggle", "aria-expanded", strconv.FormatBool(mobileMenuOpen))
-	setClass(".navbar-collapse", "show", mobileMenuOpen)
-
-	setClass(".dropdown", "show", projectsDropdownOpen)
-	setAttr(".dropdown-toggle", "aria-expanded", strconv.FormatBool(projectsDropdownOpen))
-
-	setClass("#search-page", "show", searchOpen)
-	setClass("#search-page-clear", "show", searchQuery != "")
-	setClass("#contact-modal", "show", contactOpen)
-}
-
-// resetOverlays closes every overlay without animation (used on route change).
+// resetOverlays closes every overlay (used on route change).
 func resetOverlays() {
-	mobileMenuOpen = false
-	projectsDropdownOpen = false
-	contactOpen = false
-	if searchOpen || searchQuery != "" {
-		searchOpen = false
+	mobileMenuOpen.Set(false)
+	projectsDropdownOpen.Set(false)
+	contactOpen.Set(false)
+	if searchOpen.Get() || searchQuery.Get() != "" {
+		searchOpen.Set(false)
 		setSearchQuery("")
 	}
-	syncOverlays()
 }

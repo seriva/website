@@ -1,4 +1,4 @@
-// Build regression: `npm run prod` must start from a clean public/ and ship a
+// Build regression: `npm run build` must start from a clean public/ and ship a
 // complete, self-consistent output. Sentinels only ever go under public/.
 
 import assert from "node:assert/strict";
@@ -30,16 +30,16 @@ function readPublic(rel) {
 	return readFileSync(join(publicDir, rel), "utf8");
 }
 
-test("npm run prod replaces stale output with a complete build", () => {
+test("npm run build replaces stale output with a complete build", () => {
 	for (const rel of STALE) {
 		mkdirSync(dirname(join(publicDir, rel)), { recursive: true });
 		writeFileSync(join(publicDir, rel), "stale\n");
 	}
 
 	try {
-		execSync("npm run prod", { cwd: rootDir, stdio: "pipe" });
+		execSync("npm run build", { cwd: rootDir, stdio: "pipe" });
 	} catch (err) {
-		throw new Error(`npm run prod failed:\n${err.stdout}\n${err.stderr}`);
+		throw new Error(`npm run build failed:\n${err.stdout}\n${err.stderr}`);
 	}
 
 	for (const rel of STALE) {

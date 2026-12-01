@@ -1,5 +1,6 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 import "testing"
 
@@ -8,9 +9,11 @@ import "testing"
 func resetThemeDOM() {
 	window.localStorage.clear()
 	document.documentElement.removeAttribute("data-theme")
-	link := document.getElementById("prism-theme")
-	if link != nil {
+	if link := document.getElementById("prism-theme"); link != nil {
 		link.remove()
+	}
+	if meta := document.querySelector("meta[name=\"theme-color\"]"); meta != nil {
+		meta.remove()
 	}
 	currentTheme = "dark"
 }
@@ -118,7 +121,7 @@ func TestApplyTheme(t *testing.T) {
 	if got := string(document.documentElement.getAttribute("data-theme")); got != "light" {
 		t.Errorf("data-theme = %q", got)
 	}
-	style := document.documentElement.style
+	style := document.documentElement.(dom.HTMLElement).style
 	vars := map[string]string{
 		"--accent":           "#fff",
 		"--font-color":       "#000",

@@ -1,5 +1,6 @@
 package main
 
+import "js:./browser.d.ts"
 import "testing"
 
 func TestParseRoute(t *testing.T) {
@@ -91,16 +92,16 @@ func TestBeginNavigation(t *testing.T) {
 }
 
 async func TestLoadRouteSuperseded(t *testing.T) {
-	origFetch := fetch
+	origFetch := globalThis.fetch
 	defer func() {
-		fetch = origFetch
+		globalThis.fetch = origFetch
 		contentCache = map[string]cachedContent{}
 		view = ViewState{}
 	}()
 
 	contentCache = map[string]cachedContent{}
 	view = ViewState{Status: LoadPending, HTML: "old"}
-	fetch = fakeFetchSuperseding
+	globalThis.fetch = fakeFetchSuperseding
 
 	current := await loadRoute("/blog/x", "/x.md", upperContent)
 	if current {
@@ -115,16 +116,16 @@ async func TestLoadRouteSuperseded(t *testing.T) {
 }
 
 async func TestLoadRouteCurrent(t *testing.T) {
-	origFetch := fetch
+	origFetch := globalThis.fetch
 	defer func() {
-		fetch = origFetch
+		globalThis.fetch = origFetch
 		contentCache = map[string]cachedContent{}
 		view = ViewState{}
 	}()
 
 	contentCache = map[string]cachedContent{}
 	view = ViewState{Status: LoadPending}
-	fetch = fakeFetchOK
+	globalThis.fetch = fakeFetchOK
 
 	if !await loadRoute("/blog/x", "/x.md", upperContent) {
 		t.Fatalf("expected loadRoute to report the route as current")
@@ -141,16 +142,16 @@ async func TestLoadRouteCurrent(t *testing.T) {
 }
 
 async func TestLoadRouteFailed(t *testing.T) {
-	origFetch := fetch
+	origFetch := globalThis.fetch
 	defer func() {
-		fetch = origFetch
+		globalThis.fetch = origFetch
 		contentCache = map[string]cachedContent{}
 		view = ViewState{}
 	}()
 
 	contentCache = map[string]cachedContent{}
 	view = ViewState{Status: LoadPending}
-	fetch = fakeFetchFail
+	globalThis.fetch = fakeFetchFail
 
 	if !await loadRoute("/blog/x", "/x.md", upperContent) {
 		t.Fatalf("expected loadRoute to report the route as current")
@@ -160,5 +161,30 @@ async func TestLoadRouteFailed(t *testing.T) {
 	}
 	if _, ok := contentCache["/blog/x"]; ok {
 		t.Errorf("expected no cache entry after failed fetch")
+	}
+}
+
+func TestRenderMainClearsPageTransitionOut(t *testing.T) {
+	slot := document.createElement("div")
+	slot.id = "content-slot"
+	document.body.appendChild(slot)
+	prevMain := appRefs["mainContent"]
+	prevView := view
+	defer func() {
+		slot.remove()
+		appRefs["mainContent"] = prevMain
+		view = prevView
+		pageTransitionOut.Set(false)
+	}()
+
+	view = newViewState()
+	pageTransitionOut.Set(true)
+	renderMain()
+	if pageTransitionOut.Get() {
+		t.Errorf("expected renderMain to clear pageTransitionOut")
+	}
+	mainEl := slot.querySelector("#main-content")
+	if mainEl == nil || mainEl.classList.contains("page-transition-out") {
+		t.Errorf("expected newly mounted #main-content without page-transition-out class")
 	}
 }

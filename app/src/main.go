@@ -1,32 +1,23 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 import "strings"
 
 func toggleProjectsDropdown() {
-	projectsDropdownOpen = !projectsDropdownOpen
-	syncOverlays()
+	projectsDropdownOpen.Set(!projectsDropdownOpen.Get())
 }
 
 func closeProjectsDropdown() {
-	if !projectsDropdownOpen {
-		return
-	}
-	projectsDropdownOpen = false
-	syncOverlays()
+	projectsDropdownOpen.Set(false)
 }
 
 func toggleMobileMenu() {
-	mobileMenuOpen = !mobileMenuOpen
-	syncOverlays()
+	mobileMenuOpen.Set(!mobileMenuOpen.Get())
 }
 
 func closeMobileMenu() {
-	if !mobileMenuOpen {
-		return
-	}
-	mobileMenuOpen = false
-	syncOverlays()
+	mobileMenuOpen.Set(false)
 }
 
 // closeMenus collapses the nav menus before another overlay takes focus.
@@ -48,7 +39,7 @@ func navigateHash(hash string) {
 }
 
 func setupEvents() {
-	app := appRefs["appRoot"]
+	app := refElem("appRoot")
 	if app == nil && document != nil {
 		app = document.querySelector("#app")
 	}
@@ -57,8 +48,11 @@ func setupEvents() {
 	}
 
 	// Click delegation on #app
-	app.addEventListener("click", func(e any) {
-		target := e.target
+	app.addEventListener("click", func(e dom.Event) {
+		if e.target == nil {
+			return
+		}
+		target := e.target.(dom.Element)
 
 		// Tag click
 		tagEl := target.closest("[data-search-tag]")
@@ -203,38 +197,43 @@ func setupEvents() {
 	})
 
 	// Input on search and contact form fields
-	app.addEventListener("input", func(e any) {
-		if e.target.matches("#search-page-input") {
-			handleSearchInput(string(e.target.value))
+	app.addEventListener("input", func(e dom.Event) {
+		if e.target == nil {
 			return
 		}
-		if e.target.closest("#contact-form") != nil {
-			updateContactField(string(e.target.name), string(e.target.value))
+		target := e.target.(dom.Element)
+		if target.matches("#search-page-input") {
+			handleSearchInput(target.(dom.HTMLInputElement).value)
+			return
+		}
+		if target.closest("#contact-form") != nil {
+			field := any(target).(FormField)
+			updateContactField(field.name, field.value)
 		}
 	})
 
 	// Submit on contact form
-	app.addEventListener("submit", func(e any) {
-		if e.target.matches("#contact-form") {
+	app.addEventListener("submit", func(e dom.Event) {
+		if e.target != nil && e.target.(dom.Element).matches("#contact-form") {
 			e.preventDefault()
 			submitContact()
 		}
 	})
 
 	// Keydown for Escape and search shortcut (Cmd+K / Ctrl+K and /)
-	window.addEventListener("keydown", func(e any) {
-		key := strVal(e.key)
+	window.addEventListener("keydown", func(e dom.KeyboardEvent) {
+		key := e.key
 		if key == "Escape" {
-			if searchOpen {
+			if searchOpen.Get() {
 				closeSearch()
 			}
-			if contactOpen {
+			if contactOpen.Get() {
 				closeContact()
 			}
 			return
 		}
 
-		if searchOpen {
+		if searchOpen.Get() {
 			if key == "ArrowDown" {
 				e.preventDefault()
 				searchSelectNext()
@@ -252,31 +251,31 @@ func setupEvents() {
 			}
 		}
 
-		if site.Search.Enabled && !contactOpen {
-			isCmdK := (boolVal(e.metaKey) || boolVal(e.ctrlKey)) && (key == "k" || key == "K")
+		if site.Search.Enabled && !contactOpen.Get() {
+			isCmdK := (e.metaKey || e.ctrlKey) && (key == "k" || key == "K")
 			isSlash := key == "/"
 
 			if isCmdK || isSlash {
-				target := e.target
 				tagName := ""
 				isEditable := false
-				if target != nil {
-					tagName = strings.ToUpper(strVal(target.tagName))
-					isEditable = boolVal(target.isContentEditable)
+				if e.target != nil {
+					target := e.target.(dom.HTMLElement)
+					tagName = strings.ToUpper(target.tagName)
+					isEditable = target.isContentEditable
 				}
 
 				inInput := tagName == "INPUT" || tagName == "TEXTAREA" || tagName == "SELECT" || isEditable
 
 				if isCmdK {
 					e.preventDefault()
-					if searchOpen {
+					if searchOpen.Get() {
 						closeSearch()
 					} else {
 						openSearch()
 					}
 				} else if isSlash && !inInput {
 					e.preventDefault()
-					if !searchOpen {
+					if !searchOpen.Get() {
 						openSearch()
 					}
 				}
@@ -285,28 +284,32 @@ func setupEvents() {
 	})
 
 	// Global click outside handlers
-	document.addEventListener("click", func(e any) {
-		navbar := document.querySelector("nav")
-		if navbar != nil && mobileMenuOpen {
+	document.addEventListener("click", func(e dom.Event) {
+		if e.target == nil {
+			return
+		}
+		target := e.target.(dom.Node)
+		navbar := refElem("navbar")
+		if navbar != nil && mobileMenuOpen.Get() {
 			isMobile := window.innerWidth <= 767
-			if isMobile && !navbar.contains(e.target) {
+			if isMobile && !navbar.contains(target) {
 				closeMobileMenu()
 			}
 		}
 
-		if projectsDropdownOpen {
-			dropdown := document.querySelector(".dropdown")
-			if dropdown == nil || !dropdown.contains(e.target) {
+		if projectsDropdownOpen.Get() {
+			dropdown := refElem("projectsDropdown")
+			if dropdown == nil || !dropdown.contains(target) {
 				closeProjectsDropdown()
 			}
 		}
 	})
 
 	// Popstate handler
-	window.addEventListener("popstate", func(e any) {
-		newPath := string(window.location.pathname)
+	window.addEventListener("popstate", func(_ dom.Event) {
+		newPath := window.location.pathname
 		if newPath == currentPath {
-			hash := string(window.location.hash)
+			hash := window.location.hash
 			if hash != "" {
 				scrollToHash(hash, true)
 			} else {

@@ -26,7 +26,7 @@ test.describe("Project page", () => {
     test("renders project tags", async ({ page }) => {
         const tags = page.locator(".project-tags .item-tag");
         await expect(tags.first()).toBeVisible();
-        await expect(tags).toHaveCount(3);
+        await expect(tags).toHaveCount(4);
     });
 
     test("navigates to project via dropdown", async ({ page }) => {

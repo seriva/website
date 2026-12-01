@@ -1,5 +1,6 @@
 package main
 
+import "gofront/dom"
 import "js:./browser.d.ts"
 
 const themeStorageKey = "theme-preference"
@@ -24,7 +25,7 @@ func getThemeColors(name string) ThemeColors {
 }
 
 func applyColorScheme(colors ThemeColors) {
-	root := document.documentElement
+	root := document.documentElement.(dom.HTMLElement)
 	root.style.setProperty("--accent", colors.Primary)
 	root.style.setProperty("--font-color", colors.Text)
 	root.style.setProperty("--background-color", colors.Background)
@@ -35,29 +36,13 @@ func applyColorScheme(colors ThemeColors) {
 }
 
 func applyPrismTheme(themeName string) {
-	id := "prism-theme"
-	link := document.getElementById(id)
-	href := "/css/prism-themes/" + themeName + ".min.css"
-
-	if link != nil {
-		link.href = href
-	} else {
-		newLink := document.createElement("link")
-		newLink.id = id
-		newLink.rel = "stylesheet"
-		newLink.href = href
-		document.head.appendChild(newLink)
-	}
+	link := headEl("link", "id", "prism-theme").(dom.HTMLLinkElement)
+	link.rel = "stylesheet"
+	link.href = "/css/prism-themes/" + themeName + ".min.css"
 }
 
 func updateThemeColorMeta(theme string) {
-	meta := document.querySelector("meta[name=\"theme-color\"]")
-	if meta != nil {
-		colors := getThemeColors(theme)
-		if colors.Background != "" {
-			meta.setAttribute("content", colors.Background)
-		}
-	}
+	updateMeta("name", "theme-color", getThemeColors(theme).Background)
 }
 
 func applyTheme(theme string) {
@@ -70,7 +55,7 @@ func applyTheme(theme string) {
 		applyPrismTheme(colors.CodeTheme)
 	}
 	updateGiscusTheme()
-	if window.mermaid != nil {
+	if any(window).(WindowGlobals).mermaid != nil {
 		renderMermaid()
 	}
 }

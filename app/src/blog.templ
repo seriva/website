@@ -97,7 +97,7 @@ templ BlogPostCard(post BlogPost) {
 		<div class="blog-post-meta">
 			<span class="blog-post-date">
 				@Icon("calendar", "1rem")
-				{ " " + post.Date }
+				{ post.Date }
 			</span>
 			if len(post.Tags) > 0 {
 				<span class="blog-post-tags">
@@ -187,7 +187,7 @@ templ Pagination(currentPage int, totalPages int) {
 					@Icon("chevron-left", "0.85em")
 				</a>
 			</li>
-			for _, pageNum := range pageNumbers(totalPages) {
+			for pageNum := 1; pageNum <= totalPages; pageNum++ {
 				<li class={ cls("page-item", pageNum == currentPage, "active") }>
 					<a class="page-link" href={ pageHref(pageNum) } data-action="nav">{ pageNum }</a>
 				</li>
