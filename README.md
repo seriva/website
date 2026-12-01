@@ -7,7 +7,7 @@ Personal portfolio website built with [GoFront](https://github.com/seriva/gofron
 ## Tech Stack
 
 - **Core**: GoFront (`.templ` components, Go-inspired frontend architecture)
-- **Build**: `gofront prep` & `npm run prod` • Biome (lint/format) • Playwright (10 E2E suites)
+- **Build**: `gofront prep` & `npm run build` • Biome (lint/format) • Playwright (10 E2E suites)
 - **Content**: YAML config (compiled to JSON) + Markdown • Marked.js • Prism.js v1.30 • Mermaid (lazy-loaded from jsDelivr for ```` ```mermaid ```` fences)
 - **Features**: Fuse.js (search) • EmailJS (contact form) • giscus (comments)
 - **Assets**: Raleway fonts • Inline SVG icons (local, no CDNs)
@@ -76,7 +76,7 @@ Open `http://localhost:8181` in your browser.
 To create an optimized production build:
 
 ```bash
-npm run prod
+npm run build
 ```
 
 This will:
@@ -109,10 +109,10 @@ All code changes must pass linting before deployment.
 The test suite covers unit tests and full end-to-end integration tests:
 
 ```bash
-npm run test:gofront # Run Go unit tests (gofront test, jsdom-backed for DOM code)
+npm test             # Run Go unit tests (gofront test, jsdom-backed for DOM code)
 npm run test:e2e     # Run E2E tests (Playwright, requires dev server)
 npm run test:build   # Run the production build and verify public/ output (node:test; rebuilds public/)
-npm run test:all     # Run all tests (GoFront + Playwright + build; runs last, rebuilds public/)
+npm run test:all     # Run check + all tests (GoFront + Playwright + build; rebuilds public/)
 ```
 
 Tests cover:

@@ -14,4 +14,4 @@ pre-commit:
 
     test:
       priority: 3
-      run: npm run test:gofront
+      run: npm test

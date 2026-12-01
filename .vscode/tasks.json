@@ -25,7 +25,7 @@
 		{
 			"label": "Production Build",
 			"type": "shell",
-			"command": "npm run prod",
+			"command": "npm run build",
 			"group": "build",
 			"presentation": {
 				"echo": true,

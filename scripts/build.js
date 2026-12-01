@@ -91,7 +91,7 @@ function runDev() {
 }
 
 // loadContentData reads the JSON produced by the `content` step, which always
-// runs first in `npm run prep` / `npm run prod`.
+// runs first in `npm run prep` / `npm run build`.
 function loadContentData() {
 	return JSON.parse(readFileSync(join(appDir, "data/content.json"), "utf8"));
 }

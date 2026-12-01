@@ -45,17 +45,17 @@ A modern personal portfolio website built with GoFront using `.templ` component 
 - **Content**: YAML + Marked.js + Prism.js for Markdown rendering
 - **Search**: Fuse.js (fuzzy search)
 - **Integrations**: EmailJS (contact form), giscus (GitHub Discussions comments)
-- **Build / Dev**: `npm run dev` (port 8181), `npm run prod` (production bundle in `public/`)
+- **Build / Dev**: `npm run dev` (port 8181), `npm run build` (production bundle in `public/`)
 - **E2E Tests**: Playwright (`npm run test:e2e`) — tests/e2e/, requires dev server on port 8181
 - **Quality**: Biome (`npm run format`, `npm run check`), GoFront type checker (`gofront check`)
 
 ## Commands
 
-- **Test**: `npm run test:gofront`, `npm run test:build`, `npm run test:e2e` (needs dev server on port 8181); everything: `npm run test:all`
+- **Test**: `npm test`, `npm run test:build`, `npm run test:e2e` (needs dev server on port 8181); everything: `npm run test:all`
 - **Lint**: `npm run check` (Biome + `gofront check`)
 - **Format**: `npm run format`
-- **Build**: `npm run prod`
-- **Pre-commit gate**: `lefthook run pre-commit` (format → lint → `test:gofront`)
+- **Build**: `npm run build`
+- **Pre-commit gate**: `lefthook run pre-commit` (format → lint → `npm test`)
 
 ## Architecture
 The application is written in GoFront in `app/src/`. The entry point is `app/src/main.go`, which bootstraps the app and centralises global event delegation via `data-action` attributes. UI components live in `app/src/*.templ`. State and store logic reside in `app/src/store.go`, route content state (`ViewState`) and its pure resolvers in `app/src/view.go`, routing in `app/src/router.go`, markdown handling in `app/src/markdown.go`, theme management in `app/src/theme.go`, search in `app/src/search.go`, email handling in `app/src/email.go`. Global CSS is a plain stylesheet at `app/css/app.css` (linked from `index.html`, formatted and linted by Biome). Build output is generated to `app/app.js` (dev) and `public/app.js` (prod).
@@ -68,6 +68,6 @@ The application is written in GoFront in `app/src/`. The entry point is `app/src
 - **State drives the DOM:** overlay, route, contact-form and announcer state are gom signals (`searchOpen`, `contactOpen`, `mobileMenuOpen`, `projectsDropdownOpen`, `searchQuery`, `contactForm`, `route`, `routeAnnouncement`, `pageTransitionOut`) bound in templates; call `.Set()` and the DOM updates in place. Overlay exit animations are CSS-only (`visibility`/`opacity` transitions on `.show`), so there is no `closing` state or timer. Conditional classes in templates go through `cls(base, on, extra)`. Only `#content-slot` (`renderMain`) and `#search-page-results` (`renderSearchResults`) are remounted. Reach elements through `ref=` + `refElem(name)`, not `querySelector`.
 - **Route content lives in `view ViewState`:** one struct with a `LoadStatus` enum (`LoadReady`/`LoadPending`/`LoadFailed`/`LoadNotFound`), reset by `handleRoute` on every navigation. Rendered markdown is memoised in a single `contentCache map[string]cachedContent` keyed by route path (`/blog/<slug>`, `/project/<id>`, `/page/<id>`). Keep resolvers (`resolvePost`/`resolveProject`/`resolvePage`) pure — no DOM, no `fetch` — so they stay unit-testable; `loadRoute(key, url, transform)` in `app/src/router.go` is the one place that fetches, caches and guards against superseded navigations (`routeSeq`).
 - **Testable seams:** logic that touches `fetch`, `Fuse`, or the URL goes behind a small pure function (`parseRoute`, `resolvePost`, `performSearch` over an injectable `fuseInstance`). DOM-dependent tests run under `gofront test --dom` (jsdom); use `window.localStorage`, never bare `localStorage`, so code runs in both.
-- **No skipping quality gates:** never push without running `npm run check`, `gofront check`, `npm run test:e2e`, and `npm run prod`.
+- **No skipping quality gates:** never push without running `npm run check`, `gofront check`, `npm run test:e2e`, and `npm run build`.
 - **Unversioned project:** this project does not use version numbers or semver releases. Feature plans belong in `plans/<feature>-plan.md` (never `plans/vX.Y.Z/`). Completed plans stay in place, marked Completed with date, and their roadmap row moves to `## Completed`. Roadmap, documentation, changelog, and package metadata do not maintain version numbers.
 

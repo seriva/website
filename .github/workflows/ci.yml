@@ -53,8 +53,11 @@ jobs:
             git push
           fi
 
+      - name: Lint and type-check
+        run: npm run check
+
       - name: Run GoFront unit tests
-        run: npm run test:gofront
+        run: npm test
 
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium firefox
@@ -81,7 +84,7 @@ jobs:
         run: npm install
 
       - name: Build
-        run: npm run prod
+        run: npm run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v6
