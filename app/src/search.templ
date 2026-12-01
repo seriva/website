@@ -1,6 +1,6 @@
 package main
 
-templ SearchResultsList(results []SearchResultItem, query string, selectedIndex int) {
+templ SearchResultsList(results []SearchResultItem, query string, selectedIndex *gom.Signal[int]) {
 	if query != "" && len(results) == 0 {
 		<div class="search-no-results">
 			@Icon("search", "3rem")
@@ -8,7 +8,7 @@ templ SearchResultsList(results []SearchResultItem, query string, selectedIndex 
 		</div>
 	} else {
 		for i, item := range results {
-			<article class={ cls("search-result-item blog-post-card " + blogCardStyle(), i == selectedIndex, "selected") } data-action="open-post" data-href={ item.Url }>
+			<article class={ cls("search-result-item blog-post-card " + blogCardStyle(), i == selectedIndex.Get(), "selected") } data-action="open-post" data-href={ item.Url }>
 				<h2 class="blog-post-title">
 					<a href={ item.Url } data-action="nav">@templ.Raw(highlightMatch(item.Title, query))</a>
 				</h2>
@@ -192,7 +192,7 @@ css searchModalStyle() {
 	}
 }
 
-templ SearchModal(open *gom.Signal[bool], query *gom.Signal[string], results []SearchResultItem, selectedIndex int, placeholder string) {
+templ SearchModal(open *gom.Signal[bool], query *gom.Signal[string], results []SearchResultItem, selectedIndex *gom.Signal[int], placeholder string) {
 	<div id="search-page" class={ cls(searchModalStyle(), open.Get(), "show") } role="dialog" aria-modal="true" aria-label={ t("aria.search") }>
 		<div class="search-page-header">
 			<div class="search-page-header-content">

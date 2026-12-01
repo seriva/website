@@ -1,7 +1,5 @@
 package main
 
-import "strconv"
-
 css footerStyle() {
 	margin-top: auto;
 	margin-bottom: 0;
@@ -17,6 +15,6 @@ css footerStyle() {
 
 templ Footer(year int, author string) {
 	<footer class={ footerStyle() }>
-		{ "© " + strconv.Itoa(year) + " " + author + ". " + t("footer.rights") + "." }
+		© { year } { author }. { t("footer.rights") }.
 	</footer>
 }

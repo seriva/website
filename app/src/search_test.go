@@ -92,10 +92,10 @@ func TestPerformSearch(t *testing.T) {
 }
 
 func TestSearchKeyboardNavigation(t *testing.T) {
-	prevResults, prevIdx := searchResults, searchSelectedIndex
+	prevResults, prevIdx := searchResults, searchSelectedIndex.Get()
 	defer func() {
 		searchResults = prevResults
-		searchSelectedIndex = prevIdx
+		searchSelectedIndex.Set(prevIdx)
 	}()
 
 	searchResults = []SearchResultItem{
@@ -103,34 +103,34 @@ func TestSearchKeyboardNavigation(t *testing.T) {
 		{ID: "2", Title: "Second", Url: "/blog/2"},
 		{ID: "3", Title: "Third", Url: "/blog/3"},
 	}
-	searchSelectedIndex = -1
+	searchSelectedIndex.Set(-1)
 
 	if searchHasSelection() {
 		t.Errorf("expected false for index -1")
 	}
 
 	searchSelectNext()
-	if searchSelectedIndex != 0 || !searchHasSelection() {
-		t.Errorf("expected index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 || !searchHasSelection() {
+		t.Errorf("expected index 0, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectNext()
-	if searchSelectedIndex != 1 {
-		t.Errorf("expected index 1, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 1 {
+		t.Errorf("expected index 1, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectPrev()
-	if searchSelectedIndex != 0 {
-		t.Errorf("expected index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 {
+		t.Errorf("expected index 0, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectPrev() // wraps to last
-	if searchSelectedIndex != 2 {
-		t.Errorf("expected wrap to last index 2, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 2 {
+		t.Errorf("expected wrap to last index 2, got %d", searchSelectedIndex.Get())
 	}
 
 	searchSelectNext() // wraps to first
-	if searchSelectedIndex != 0 {
-		t.Errorf("expected wrap to first index 0, got %d", searchSelectedIndex)
+	if searchSelectedIndex.Get() != 0 {
+		t.Errorf("expected wrap to first index 0, got %d", searchSelectedIndex.Get())
 	}
 }

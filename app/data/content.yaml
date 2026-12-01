@@ -104,6 +104,11 @@ blog:
   dateFormat: "MMMM D, YYYY"
   # Blog posts with metadata for search indexing
   posts:
+    - filename: "2026-12-01-gofront-2-0-and-bootstrap-updates.md"
+      title: "GoFront 2.0 and Bootstrap Updates"
+      date: "2026-12-01"
+      excerpt: "GoFront 2.0.0 is out with real Go type checking, typed browser APIs, signals, and go:embed. Along the way, Bootstrap got cleaner skills, smarter model pairing, and faster loops."
+      tags: ["Go", "GoFront", "AI", "Workflow", "Release"]
     - filename: "2026-11-07-bootstrap-loop-and-gofront-1-9.md"
       title: "Full Agentic Automation with Bootstrap"
       date: "2026-11-07"
@@ -177,14 +182,15 @@ blog:
 
 # Project Portfolio
 projects:
-  # Go-to-JavaScript Compiler
+  # Go-to-JavaScript & WebAssembly Compiler
   - id: "gofront"
     title: "GoFront"
-    description: "Go syntax, type-safe, compiles to plain ES modules. Same language front and back, no runtime, no framework."
+    description: "Go compiler targeting plain ES modules and WebAssembly, with .templ components, reactive signals, and typed browser APIs."
     tags:
-      - "Node.js"
-      - "Javascript"
       - "Go"
+      - "JavaScript"
+      - "WebAssembly"
+      - "Node.js"
     order: 1
     github_repo: "gofront"
     github_branch: "main"

@@ -88,7 +88,7 @@ func performSearch(q string) []SearchResultItem {
 	return out
 }
 
-var searchSelectedIndex = -1
+var searchSelectedIndex = gom.NewSignal(-1)
 
 func scrollSelectedSearchResultIntoView() {
 	el := document.querySelector(".search-result-item.selected")
@@ -101,11 +101,11 @@ func searchSelectNext() {
 	if len(searchResults) == 0 {
 		return
 	}
-	searchSelectedIndex++
-	if searchSelectedIndex >= len(searchResults) {
-		searchSelectedIndex = 0
+	next := searchSelectedIndex.Get() + 1
+	if next >= len(searchResults) {
+		next = 0
 	}
-	renderSearchResults()
+	searchSelectedIndex.Set(next)
 	scrollSelectedSearchResultIntoView()
 }
 
@@ -113,21 +113,22 @@ func searchSelectPrev() {
 	if len(searchResults) == 0 {
 		return
 	}
-	searchSelectedIndex--
-	if searchSelectedIndex < 0 {
-		searchSelectedIndex = len(searchResults) - 1
+	prev := searchSelectedIndex.Get() - 1
+	if prev < 0 {
+		prev = len(searchResults) - 1
 	}
-	renderSearchResults()
+	searchSelectedIndex.Set(prev)
 	scrollSelectedSearchResultIntoView()
 }
 
 func searchHasSelection() bool {
-	return searchSelectedIndex >= 0 && searchSelectedIndex < len(searchResults)
+	idx := searchSelectedIndex.Get()
+	return idx >= 0 && idx < len(searchResults)
 }
 
 func searchOpenSelected() {
 	if searchHasSelection() {
-		url := searchResults[searchSelectedIndex].Url
+		url := searchResults[searchSelectedIndex.Get()].Url
 		closeSearch()
 		navigate(url)
 	}
@@ -149,7 +150,7 @@ func setSearchInput(v string) {
 // setSearchQuery updates query + results together and re-renders the list.
 func setSearchQuery(q string) {
 	searchQuery.Set(q)
-	searchSelectedIndex = -1
+	searchSelectedIndex.Set(-1)
 	searchResults = performSearch(q)
 	setSearchInput(q)
 	renderSearchResults()
@@ -180,7 +181,7 @@ func closeSearch() {
 
 func handleSearchInput(value string) {
 	searchQuery.Set(value)
-	searchSelectedIndex = -1
+	searchSelectedIndex.Set(-1)
 	if searchDebounceTimer != 0 {
 		clearTimeout(searchDebounceTimer)
 	}

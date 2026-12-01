@@ -97,7 +97,7 @@ templ BlogPostCard(post BlogPost) {
 		<div class="blog-post-meta">
 			<span class="blog-post-date">
 				@Icon("calendar", "1rem")
-				{ " " + post.Date }
+				{ post.Date }
 			</span>
 			if len(post.Tags) > 0 {
 				<span class="blog-post-tags">
