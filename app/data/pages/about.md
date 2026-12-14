@@ -7,12 +7,12 @@
 
 <div style="text-align: center; color: var(--text-light);">
 
-Hey there! I'm Luuk van Venrooij — a developer who lives and breathes code, both at work and in my spare time.
+Hey there! I'm Luuk van Venrooij. I used to live and breathe code, though these days AI does most of that for me ;)
 
-I've built game engines, mobile apps, and large-scale industrial systems. I spent some great years as a full-time open-source developer on the [Epiphany Platform](https://github.com/hitachienergy/epiphany), an automation platform for Kubernetes. These days I'm in a senior architecture role designing cloud infrastructure across AWS, Azure, and GCP, and figuring out how AI tooling fits into real development workflows.
+I've built game engines, mobile apps, and large-scale industrial asset management systems. I spent some great years as a full-time open-source developer on the [Epiphany Platform](https://github.com/hitachienergy/epiphany), an automation platform for Kubernetes. These days I'm in a senior architecture role designing cloud infrastructure across AWS, Azure, and GCP, and I'm currently working on an internal AI SDLC project to bring AI tooling into real development workflows.
 
-Outside of work, I tinker with graphics and game development like [SimpleFPS](/project/simplefps), build tools like [GoFront](/project/gofront) and [Microtastic](/project/microtastic), and poke at whatever catches my interest. This site showcases some of those projects.
+Outside of work, I tinker with graphics and game dev in [SimpleFPS](/project/simplefps), build frontend tooling like [GoFront](/project/gofront) and [Microtastic](/project/microtastic), and work on [Bootstrap](/project/bootstrap), my personal take on an agentic development workflow. This site showcases some of those projects.
 
-Got questions, ideas, or just want to chat? Feel free to <a href="#" data-action="open-contact">reach out</a> — I'd love to hear from you.
+Got questions, ideas, or just want to chat? Feel free to <a href="#" data-action="open-contact">reach out</a>, I'd love to hear from you.
 
 </div>
