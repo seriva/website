@@ -96,6 +96,18 @@
     "dateFormat": "MMMM D, YYYY",
     "posts": [
       {
+        "filename": "2026-12-14-local-ai-with-pi-and-strata.md",
+        "title": "Running Bootstrap Locally with Pi, Strata, and an RTX A1000",
+        "date": "2026-12-14",
+        "excerpt": "I added the Pi harness back into Bootstrap and set up qwen4-35b-a3b-gsq-rco-iq3_xxs on my homelab's 8 GB RTX A1000 with Strata to run GoFront plans locally.",
+        "tags": [
+          "AI",
+          "Homelab",
+          "Workflow",
+          "GoFront"
+        ]
+      },
+      {
         "filename": "2026-12-01-gofront-2-0-and-bootstrap-updates.md",
         "title": "GoFront 2.0 and Bootstrap Updates",
         "date": "2026-12-01",
