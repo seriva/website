@@ -75,17 +75,17 @@
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
 		"@fontsource/raleway": "^5.3.1",
-		"@playwright/test": "^1.66.0",
+		"@playwright/test": "^1.66.1",
 		"gofront": "^2.2.0",
 		"jsdom": "^31.3.0",
 		"lefthook": "^2.3.3",
-		"rolldown": "^1.5.0",
+		"rolldown": "^1.5.1",
 		"yaml": "^2.9.1"
 	},
 	"dependencies": {
 		"@emailjs/browser": "^5.0.3",
 		"fuse.js": "^7.5.0",
-		"marked": "^18.4.1",
+		"marked": "^18.4.2",
 		"prismjs": "^1.30.0"
 	}
 }
