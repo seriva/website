@@ -104,6 +104,11 @@ blog:
   dateFormat: "MMMM D, YYYY"
   # Blog posts with metadata for search indexing
   posts:
+    - filename: "2026-12-23-bootstrap-updates-and-gofront-3-plans.md"
+      title: "Bootstrap Updates and Re-planning GoFront in Go"
+      date: "2026-12-23"
+      excerpt: "Bootstrap moved to a unified workflow engine with task-by-task runs and automatic cloud final reviews. With that in place, the GoFront rewrite in Go is back on the roadmap as 3.0."
+      tags: ["AI", "Workflow", "Go", "GoFront"]
     - filename: "2026-12-14-local-ai-with-pi-and-strata.md"
       title: "Running Bootstrap Locally with Pi, Strata, and an RTX A1000"
       date: "2026-12-14"
