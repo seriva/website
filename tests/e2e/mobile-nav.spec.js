@@ -49,4 +49,21 @@ test.describe("Mobile navigation", () => {
             timeout: 2000,
         });
     });
+
+    test("projects dropdown ignores hover on mobile and toggles on click", async ({
+        page,
+    }) => {
+        await page.click(".navbar-toggle");
+        await expect(page.locator(".navbar-collapse")).toHaveClass(/show/);
+        const dropdown = page.locator(".dropdown");
+        const toggle = page.locator(".dropdown-toggle");
+
+        await toggle.hover();
+        await expect(dropdown).not.toHaveClass(/show/);
+
+        await toggle.click();
+        await expect(dropdown).toHaveClass(/show/);
+        await toggle.click();
+        await expect(dropdown).not.toHaveClass(/show/);
+    });
 });

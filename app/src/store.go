@@ -22,6 +22,7 @@ var pageTransitionOut = gom.NewSignal(false)
 var currentTheme = "dark"
 var mobileMenuOpen = gom.NewSignal(false)
 var projectsDropdownOpen = gom.NewSignal(false)
+var projectsDropdownHoverPreview = false
 var searchOpen = gom.NewSignal(false)
 var searchQuery = gom.NewSignal("")
 var searchResults = []SearchResultItem{}

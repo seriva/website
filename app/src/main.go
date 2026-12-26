@@ -4,11 +4,38 @@ import "gofront/dom"
 import "js:./browser.d.ts"
 import "strings"
 
+func canHoverDropdown(pointerType string) bool {
+	if window.innerWidth <= 767 || pointerType == "touch" {
+		return false
+	}
+	return window.matchMedia != nil && window.matchMedia("(hover: hover)").matches
+}
+
+func openProjectsDropdownOnHover() {
+	if !projectsDropdownOpen.Get() {
+		projectsDropdownHoverPreview = true
+		projectsDropdownOpen.Set(true)
+	}
+}
+
+func closeProjectsDropdownOnHoverLeave() {
+	if projectsDropdownHoverPreview {
+		projectsDropdownHoverPreview = false
+		projectsDropdownOpen.Set(false)
+	}
+}
+
 func toggleProjectsDropdown() {
+	if projectsDropdownOpen.Get() && projectsDropdownHoverPreview {
+		projectsDropdownHoverPreview = false
+		return
+	}
+	projectsDropdownHoverPreview = false
 	projectsDropdownOpen.Set(!projectsDropdownOpen.Get())
 }
 
 func closeProjectsDropdown() {
+	projectsDropdownHoverPreview = false
 	projectsDropdownOpen.Set(false)
 }
 
@@ -230,6 +257,15 @@ func setupEvents() {
 			if contactOpen.Get() {
 				closeContact()
 			}
+			if projectsDropdownOpen.Get() {
+				dropdown := refElem("projectsDropdown")
+				if dropdown != nil && document.activeElement != nil && dropdown.contains(document.activeElement) {
+					if toggle := refElem("projectsDropdownToggle"); toggle != nil {
+						toggle.(dom.HTMLElement).focus()
+					}
+				}
+				closeProjectsDropdown()
+			}
 			return
 		}
 
@@ -282,6 +318,24 @@ func setupEvents() {
 			}
 		}
 	})
+
+	if dropdown := refElem("projectsDropdown"); dropdown != nil {
+		dropdown.addEventListener("pointerenter", func(e dom.PointerEvent) {
+			if canHoverDropdown(e.pointerType) {
+				openProjectsDropdownOnHover()
+			}
+		})
+		dropdown.addEventListener("pointerleave", func(e dom.PointerEvent) {
+			if e.pointerType != "touch" {
+				closeProjectsDropdownOnHoverLeave()
+			}
+		})
+		dropdown.addEventListener("focusout", func(e dom.FocusEvent) {
+			if projectsDropdownOpen.Get() && e.relatedTarget != nil && !dropdown.contains(e.relatedTarget.(dom.Node)) {
+				closeProjectsDropdown()
+			}
+		})
+	}
 
 	// Global click outside handlers
 	document.addEventListener("click", func(e dom.Event) {

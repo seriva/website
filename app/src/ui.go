@@ -38,7 +38,7 @@ func focusLater(refName string) {
 // resetOverlays closes every overlay (used on route change).
 func resetOverlays() {
 	mobileMenuOpen.Set(false)
-	projectsDropdownOpen.Set(false)
+	closeProjectsDropdown()
 	contactOpen.Set(false)
 	if searchOpen.Get() || searchQuery.Get() != "" {
 		searchOpen.Set(false)

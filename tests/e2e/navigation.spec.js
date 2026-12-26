@@ -45,6 +45,71 @@ test.describe("Navigation", () => {
         await expect(page.locator("#main-content")).toBeVisible();
     });
 
+    test("projects dropdown opens on hover and closes on leave", async ({ page }) => {
+        await page.goto("/");
+        const toggle = page.locator(".dropdown-toggle");
+        const menu = page.locator("#projects-dropdown");
+
+        await expect(menu).not.toBeVisible();
+        await toggle.hover();
+        await expect(menu).toBeVisible();
+        await expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+        await page.locator(".dropdown-item").first().hover();
+        await expect(menu).toBeVisible();
+
+        await page.mouse.move(0, 300);
+        await expect(menu).not.toBeVisible();
+        await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    });
+
+    test("clicking hovered projects dropdown pins it open until clicked again", async ({ page }) => {
+        await page.goto("/");
+        const toggle = page.locator(".dropdown-toggle");
+        const menu = page.locator("#projects-dropdown");
+
+        await toggle.hover();
+        await expect(menu).toBeVisible();
+
+        await toggle.click();
+        await page.mouse.move(0, 300);
+        await expect(menu).toBeVisible();
+
+        await toggle.click();
+        await expect(menu).not.toBeVisible();
+    });
+
+    test("escape closes hovered dropdown and restores focus from items", async ({ page }) => {
+        await page.goto("/");
+        const toggle = page.locator(".dropdown-toggle");
+        const menu = page.locator("#projects-dropdown");
+
+        await toggle.hover();
+        await expect(menu).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(menu).not.toBeVisible();
+
+        await toggle.click();
+        await expect(menu).toBeVisible();
+        const firstItem = page.locator(".dropdown-item").first();
+        await firstItem.focus();
+        await page.keyboard.press("Escape");
+        await expect(menu).not.toBeVisible();
+        await expect(toggle).toBeFocused();
+    });
+
+    test("tabbing focus out of open projects dropdown closes it", async ({ page }) => {
+        await page.goto("/");
+        const toggle = page.locator(".dropdown-toggle");
+        const menu = page.locator("#projects-dropdown");
+
+        await toggle.click();
+        await expect(menu).toBeVisible();
+        await page.locator(".dropdown-item").last().focus();
+        await page.keyboard.press("Tab");
+        await expect(menu).not.toBeVisible();
+    });
+
     test("browser back returns to previous route", async ({ page }) => {
         await page.goto("/");
         await page.click('.nav-link[href="/blog"]');

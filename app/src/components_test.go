@@ -272,3 +272,55 @@ func TestBlogPostViewMount(t *testing.T) {
 		t.Errorf("expected not-found message")
 	}
 }
+
+func TestProjectsDropdownHoverState(t *testing.T) {
+	defer closeProjectsDropdown()
+	closeProjectsDropdown()
+
+	// Hover preview opens and leaving closes it.
+	openProjectsDropdownOnHover()
+	if !projectsDropdownOpen.Get() || !projectsDropdownHoverPreview {
+		t.Fatalf("expected dropdown open in hover-preview mode")
+	}
+	closeProjectsDropdownOnHoverLeave()
+	if projectsDropdownOpen.Get() || projectsDropdownHoverPreview {
+		t.Fatalf("expected hover-preview dropdown to close on leave")
+	}
+
+	// Clicking while previewing pins it open instead of closing.
+	openProjectsDropdownOnHover()
+	toggleProjectsDropdown()
+	if !projectsDropdownOpen.Get() || projectsDropdownHoverPreview {
+		t.Fatalf("expected click during hover preview to pin dropdown open")
+	}
+	closeProjectsDropdownOnHoverLeave()
+	if !projectsDropdownOpen.Get() {
+		t.Fatalf("expected pinned dropdown to stay open on leave")
+	}
+	toggleProjectsDropdown()
+	if projectsDropdownOpen.Get() || projectsDropdownHoverPreview {
+		t.Fatalf("expected second click to close pinned dropdown")
+	}
+
+	// Pinned open is unaffected by hover enter/leave.
+	toggleProjectsDropdown()
+	if !projectsDropdownOpen.Get() || projectsDropdownHoverPreview {
+		t.Fatalf("expected click to open dropdown in pinned mode")
+	}
+	openProjectsDropdownOnHover()
+	if projectsDropdownHoverPreview {
+		t.Fatalf("expected hover enter not to downgrade pinned dropdown to preview")
+	}
+	closeProjectsDropdownOnHoverLeave()
+	if !projectsDropdownOpen.Get() {
+		t.Fatalf("expected pinned dropdown to stay open after hover enter/leave")
+	}
+
+	// resetOverlays clears both open and hover-preview flags.
+	closeProjectsDropdown()
+	openProjectsDropdownOnHover()
+	resetOverlays()
+	if projectsDropdownOpen.Get() || projectsDropdownHoverPreview {
+		t.Fatalf("expected resetOverlays to clear dropdown open and hover-preview state")
+	}
+}
