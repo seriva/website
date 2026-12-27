@@ -105,6 +105,16 @@ func validateContact(form ContactState) (ContactState, bool) {
 	return form, false
 }
 
+// emailParams is a struct rather than map[string]any so GoFront emits an object
+// with Object.prototype (Go maps use null-prototype objects in GoFront 2.3+, which
+// lack .toString() expected by @emailjs/browser).
+type emailParams struct {
+	title   string
+	name    string
+	email   string
+	message string
+}
+
 async func submitContact() {
 	form, ok := validateContact(contactForm.Get())
 	if !ok {
@@ -116,11 +126,11 @@ async func submitContact() {
 	form.ButtonDisabled = true
 	contactForm.Set(form)
 
-	params := map[string]any{
-		"title":   site.Title,
-		"name":    form.Name,
-		"email":   form.Email,
-		"message": form.Message,
+	params := emailParams{
+		title:   site.Title,
+		name:    form.Name,
+		email:   form.Email,
+		message: form.Message,
 	}
 
 	defer func() {
